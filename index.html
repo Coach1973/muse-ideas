@@ -129,7 +129,7 @@
   /* 分類配圖：圖左、標題右，圖片完整顯示不裁切 */
   .cat-top{display:grid;grid-template-columns:420px minmax(0,1fr);gap:26px;align-items:center;margin-bottom:20px}
   .cat-media img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:20px;box-shadow:var(--shadow)}
-  .cat-media svg{display:block;width:100%;aspect-ratio:3/2;border-radius:20px;box-shadow:var(--shadow)}
+  .cat-media svg{display:block;width:100%;aspect-ratio:16/9;border-radius:20px;box-shadow:var(--shadow)}
   @media (max-width:760px){.cat-top{grid-template-columns:1fr;gap:16px}}
 
   /* ===== 轉盤區 ===== */
@@ -155,10 +155,10 @@
   .cat-mini{display:flex;gap:16px;align-items:flex-start}
   .cat-mini .cat-thumb{flex:none;width:150px;border-radius:12px;overflow:hidden}
   .cat-mini .cat-thumb img{display:block;width:100%;height:100px;object-fit:cover}
-  .cat-mini .cat-thumb svg{display:block;width:100%;height:100px}
+  .cat-mini .cat-thumb svg{display:block;width:100%;height:auto;aspect-ratio:16/9}
   .cat-mini h4{margin:0 0 6px;font-size:1.1rem}
   .cat-mini .cat-en{color:var(--muted);font-weight:500;font-size:1rem}
-  @media (max-width:560px){.cat-mini{flex-direction:column}.cat-mini .cat-thumb{width:100%}.cat-mini .cat-thumb img,.cat-mini .cat-thumb svg{height:130px}}
+  @media (max-width:560px){.cat-mini{flex-direction:column}.cat-mini .cat-thumb{width:100%}.cat-mini .cat-thumb img{height:130px}}
 
   /* 文字升起（JS 有跑才先藏，沒跑照樣看得到） */
   .js .rise{opacity:0;transform:translateY(26px)}
