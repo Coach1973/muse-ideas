@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Muse 構想一覽 — 51 個可以直接交辦的用法</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  /* 大樹技能 1・中文換行鐵律 */
+  body{word-break:keep-all;line-break:strict;overflow-wrap:break-word}
+  .nw{white-space:nowrap}
+  @media (max-width:560px){body{word-break:normal;overflow-wrap:anywhere}}
+
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.2rem}
+  :root{
+    --bg:#eef3f0; --surface:#ffffff; --surface2:#e6efea; --ink:#12211c; --muted:#4f635c;
+    --line:#cfddd6; --accent:#0a6b57; --accent-deep:#083f34; --accent-ink:#ffffff; --accent-soft:#d8efe6;
+    --gold:#a86e0d; --gold-soft:#f7ecd2; --prompt-bg:#0d1f1a; --prompt-ink:#eafff6;
+    --hero-bg:#0b241e; --hero-ink:#f2fbf7; --hero-muted:#a9c8bc;
+    --shadow:0 14px 34px rgba(13,35,29,.10);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a100e; --surface:#15211d; --surface2:#1d2d27; --ink:#eef6f2; --muted:#a9bcb3;
+      --line:#2b3f37; --accent:#3ec9a7; --accent-deep:#0d2c24; --accent-ink:#07120e; --accent-soft:#173a31;
+      --gold:#f0b95e; --gold-soft:#3a2c11; --prompt-bg:#050b09; --prompt-ink:#dcfff1;
+      --hero-bg:#081a15; --hero-ink:#f2fbf7; --hero-muted:#9dbcae;
+      --shadow:0 14px 34px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{font-size:20px;scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7;font-size:1rem}
+  a{color:var(--accent)}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 20px 150px}
+
+  /* 閱讀進度細線 */
+  .progress{position:fixed;top:0;left:0;height:4px;width:0;background:var(--accent);z-index:60}
+
+  /* ===== Hero（深色主視覺＋星點連線） ===== */
+  .hero{position:relative;margin-top:22px;border-radius:28px;background:var(--hero-bg);color:var(--hero-ink);overflow:hidden;padding:44px 40px 38px;box-shadow:var(--shadow)}
+  .hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+  .hero-inner{position:relative;z-index:1}
+  .hero-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.10);color:var(--hero-ink);font-weight:700;font-size:1rem;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
+  .pill .dot{width:9px;height:9px;border-radius:50%;background:#3ec9a7}
+  .pill.ghost{color:var(--hero-muted);font-weight:500}
+  h1{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(2.2rem,6vw,3.5rem);line-height:1.15;margin:0 0 16px;letter-spacing:.01em}
+  h1 em{font-style:normal;color:#3ec9a7}
+  .lead{font-size:1.05rem;color:var(--hero-muted);max-width:42em;margin:0 0 26px}
+  .lead strong{color:var(--hero-ink)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:680px}
+  .stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 20px}
+  .stat b{display:block;font-size:2.3rem;line-height:1.05;font-weight:900;font-variant-numeric:tabular-nums;color:#ffffff}
+  .stat span{font-size:1rem;color:var(--hero-muted)}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .btn{border:0;border-radius:999px;font:inherit;font-weight:800;font-size:1rem;padding:13px 24px;cursor:pointer;min-height:52px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .btn-main{background:#3ec9a7;color:#07120e}
+  .btn-sub{background:transparent;color:var(--hero-ink);border:1.5px solid rgba(255,255,255,.35)}
+  @media (max-width:640px){.hero{padding:32px 22px 30px}.stats{gap:10px}.stat{padding:12px 14px}.stat b{font-size:1.7rem}}
+
+  .howto{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;margin:20px 0 0;box-shadow:var(--shadow)}
+  .howto h2{margin:0 0 8px;font-size:1.15rem;font-family:"Noto Serif TC",serif}
+  .howto p{margin:0;color:var(--muted);font-size:1rem}
+  .howto p+p{margin-top:8px}
+
+  /* 跑馬燈（分類字牆） */
+  .marquee{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:10px 0}
+  .marquee-track{display:flex;gap:0;width:max-content;animation:marquee 30s linear infinite}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  .marquee-track span{font-family:"Noto Serif TC",serif;font-weight:700;font-size:1.05rem;color:var(--muted);padding:0 18px;white-space:nowrap}
+  .marquee-track span i{font-style:normal;color:var(--accent);padding-right:18px}
+  @keyframes marquee{to{transform:translateX(-50%)}}
+
+  /* ===== 控制列 ===== */
+  .controls{position:sticky;top:0;z-index:40;background:var(--bg);padding:18px 0 12px;margin-top:8px}
+  .search{width:100%;display:flex;align-items:center;gap:10px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:6px 8px 6px 18px;box-shadow:var(--shadow)}
+  .search svg{flex:none;color:var(--muted)}
+  .search input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1rem;min-height:48px;outline:none;min-width:0}
+  .search input::placeholder{color:var(--muted)}
+  .clear-btn{flex:none;border:0;background:var(--surface2);color:var(--ink);border-radius:12px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+  .chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 18px;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;min-height:48px}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .chip .n{opacity:.65;font-weight:500;margin-left:5px}
+  .result-line{margin:13px 2px 0;color:var(--muted);font-size:1rem}
+  .result-line strong{color:var(--ink)}
+
+  /* ===== 分類與卡片 ===== */
+  section.cat{margin-top:44px;scroll-margin-top:190px}
+  section.cat[hidden]{display:none}
+  .cat-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:3px solid var(--ink);padding-bottom:12px;margin-bottom:20px}
+  .cat-head .no{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--accent);font-size:1.3rem}
+  .cat-head h2{font-family:"Noto Serif TC",serif;font-size:1.6rem;margin:0;line-height:1.3}
+  .cat-head .en{color:var(--muted);font-size:1rem;font-weight:500}
+  .cat-head .count{margin-left:auto;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:1rem;border-radius:999px;padding:5px 15px}
+  .cat-head .desc{flex-basis:100%;color:var(--muted);margin:2px 0 0;font-size:1rem}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media (max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow);min-width:0;transition:border-color .25s ease, box-shadow .25s ease}
+  .card[hidden]{display:none}
+  .card:hover{border-color:var(--accent)}
+  .card.flash{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft),var(--shadow)}
+  .card-top{display:flex;gap:14px;align-items:flex-start;min-width:0}
+  .num{flex:none;width:46px;height:46px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:900;font-size:1.05rem;font-variant-numeric:tabular-nums}
+  .card h3{margin:2px 0 0;font-size:1.12rem;line-height:1.45}
+  .card .en-title{color:var(--muted);font-size:1rem;margin-top:3px;line-height:1.5}
+  .card p{margin:0;color:var(--muted);font-size:1rem;flex:1}
+  .prompt{background:var(--prompt-bg);color:var(--prompt-ink);border-radius:16px;padding:16px;display:flex;gap:12px;align-items:flex-start}
+  .prompt .label{flex:none;font-size:1rem;font-weight:900;background:rgba(255,255,255,.14);padding:5px 11px;border-radius:8px;margin-top:2px}
+  .prompt .txt{flex:1;font-size:1rem;line-height:1.6;min-width:0}
+  .prompt .txt small{display:block;opacity:.65;font-size:1rem;margin-top:6px;line-height:1.55}
+  .copy{flex:none;border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:800;font-size:1rem;padding:11px 15px;cursor:pointer;min-height:48px}
+  @media (prefers-color-scheme: dark){.copy{background:#3ec9a7;color:#07120e}}
+  .copy.done{background:var(--gold);color:#1c1204}
+  @media (max-width:560px){.prompt{flex-wrap:wrap}.copy{width:100%}}
+
+  /* 文字升起（JS 有跑才先藏，沒跑照樣看得到） */
+  .js .rise{opacity:0;transform:translateY(26px)}
+  .js .rise.in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.16,1,.3,1)}
+
+  .empty{display:none;background:var(--surface);border:2px dashed var(--line);border-radius:var(--radius);padding:40px 22px;text-align:center;color:var(--muted);font-size:1rem;margin-top:28px}
+  .empty.show{display:block}
+  .empty strong{display:block;color:var(--ink);font-size:1.15rem;margin-bottom:8px}
+
+  /* ===== 運作方式 ===== */
+  .works{margin-top:56px;scroll-margin-top:120px}
+  .works h2{font-family:"Noto Serif TC",serif;font-size:1.6rem;margin:0 0 8px}
+  .works .sub{color:var(--muted);margin:0 0 20px;font-size:1rem}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:860px){.steps{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px;min-width:0}
+  .step b{display:block;color:var(--accent);font-size:1rem;margin-bottom:5px}
+  .step h3{margin:0 0 7px;font-size:1.05rem}
+  .step p{margin:0;color:var(--muted);font-size:1rem}
+  .note{margin-top:44px;background:var(--gold-soft);border-radius:18px;padding:22px 26px;font-size:1rem}
+  .note h2{margin:0 0 10px;font-size:1.1rem}
+  .note p{margin:0 0 10px}
+  .note p:last-child{margin-bottom:0}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:1rem}
+  footer p{margin:0 0 10px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ===== 右側段落圓點導覽 ===== */
+  .dotnav{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:12px}
+  @media (max-width:1100px){.dotnav{display:none}}
+  .dotnav button{width:12px;height:12px;border-radius:999px;border:0;background:var(--line);cursor:pointer;padding:0;position:relative;transition:all .3s ease;min-height:0}
+  .dotnav button.on{height:30px;background:var(--accent)}
+  .dotnav button .tip{position:absolute;right:24px;top:50%;transform:translateY(-50%);background:var(--prompt-bg);color:var(--prompt-ink);font-size:1rem;font-weight:700;padding:6px 13px;border-radius:9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s ease}
+  .dotnav button:hover .tip,.dotnav button:focus-visible .tip{opacity:1}
+
+  /* ===== 底部簡報列（上一站／隨機／下一站） ===== */
+  .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);z-index:55;display:flex;gap:8px;background:var(--prompt-bg);border-radius:999px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+  .dock button{border:0;border-radius:999px;background:transparent;color:var(--prompt-ink);font:inherit;font-weight:800;font-size:1rem;padding:11px 20px;cursor:pointer;min-height:48px;white-space:nowrap}
+  .dock button:hover{background:rgba(255,255,255,.12)}
+  .dock button.draw{background:#3ec9a7;color:#07120e}
+  @media (max-width:560px){.dock button{padding:11px 14px}}
+
+  /* 複製成功提示 */
+  .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:var(--prompt-bg);color:var(--prompt-ink);font-size:1rem;font-weight:700;padding:13px 24px;border-radius:999px;opacity:0;pointer-events:none;transition:all .3s ease;z-index:70;box-shadow:0 16px 36px rgba(0,0,0,.3)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .totop{position:fixed;right:18px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 92px);z-index:54;width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.1rem;cursor:pointer;display:none;place-items:center;box-shadow:var(--shadow)}
+  .totop.show{display:grid}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .marquee-track{animation:none}
+    .js .rise{opacity:1;transform:none}
+    .card,.toast,.dotnav button{transition:none}
+  }
+  @media print{.controls,.dock,.dotnav,.toast,.totop,.progress,.hero-actions{display:none!important}.card,.step{break-inside:avoid;box-shadow:none}.hero{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="wrap">
+
+  <header class="hero" id="top">
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <div class="hero-top">
+        <span class="pill"><span class="dot"></span> Muse 構想 · Ideas 整理</span>
+        <span class="pill ghost">整理日期：2026 年 12 月 10 日</span>
+      </div>
+      <h1>Muse 構想一覽<br><em>51 個</em>可以直接交辦的用法</h1>
+      <p class="lead">這一頁收錄 Muse「構想（Ideas）」的通用清單：共 7 大類、51 個構想，每個構想都附一句現成的指令。<strong>用法很簡單：挑一個你想試的，點「複製指令」，貼到 Muse 對話框就能開始。</strong>不用學指令、不用寫程式，用講的就能交辦。</p>
+      <div class="stats" aria-label="構想總覽">
+        <div class="stat"><b data-count="7">7</b><span>大分類</span></div>
+        <div class="stat"><b data-count="51">51</b><span>個構想</span></div>
+        <div class="stat"><b data-count="51">51</b><span>句現成指令</span></div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-main" href="#list-start">開始挑一個來試 ↓</a>
+        <button class="btn btn-sub" type="button" id="drawBtnHero">隨機抽一招</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="howto">
+    <h2>先講結論：Muse 跟一般聊天 AI 不一樣</h2>
+    <p>一般聊天 AI 只會回答問題；Muse 是「個人 AI 特助」——你給它一個目標，它會自己開網頁、查資料、比價、填表、寄信，在背景把事情做完，重要的步驟（寄信、付款、下單）一定先等你核准。</p>
+    <p>下面 51 個構想分成 7 大類，都是每個帳號都看得到的通用建議。建議先從「整理生活與工作」和「省錢」各挑一個來試，最有感。不知道從哪個開始，就按「隨機抽一招」，抽到哪個先試哪個。</p>
+  </div>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
+
+  <div class="controls" role="search" id="list-start">
+    <label class="sr-only" for="q">搜尋構想</label>
+    <div class="search">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="q" type="search" placeholder="搜尋：例如 省錢、旅行、寵物、影片、行銷…" autocomplete="off">
+      <button class="clear-btn" id="clearBtn" type="button">清除</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="依分類篩選"></div>
+    <p class="result-line" id="resultLine" aria-live="polite"></p>
+  </div>
+
+  <main id="list"></main>
+
+  <div class="empty" id="emptyBox">
+    <strong>找不到符合的構想</strong>
+    換個關鍵字試試，或點上面的「全部」看完整的 51 個構想。
+  </div>
+
+  <section class="works" id="works" data-nav="運作方式" aria-labelledby="works-h">
+    <h2 id="works-h">Muse 是怎麼幫你做事的？</h2>
+    <p class="sub">了解這 6 件事，你就知道為什麼它能真的「動手做」，而不只是聊天。</p>
+    <div class="steps">
+      <div class="step"><b>01</b><h3>它有自己的電腦</h3><p>每一位 Muse 都在一台私人的雲端電腦上運作，附完整瀏覽器。它在背景做事，你隨時看得到它做到哪、下一步是什麼，也能隨時介入。</p></div>
+      <div class="step"><b>02</b><h3>像傳訊息一樣聊天</h3><p>在手機、平板或電腦的 App 裡跟它講話，也能在 WhatsApp 裡用。不同主題可以開「旁支對話」，各自一條線，不會混在一起。</p></div>
+      <div class="step"><b>03</b><h3>重要的事你核准才做</h3><p>寄信、買東西這類動作，都會等你說好才執行，而且有一份完整紀錄，寫清楚它做過什麼、接下來打算做什麼。</p></div>
+      <div class="step"><b>04</b><h3>從設計上就保護隱私</h3><p>登入資料存在 Muse 自己也讀不到的安全保管庫；結帳用一次性卡號，你真正的卡號不會外露。</p></div>
+      <div class="step"><b>05</b><h3>連接你的 App，沒有工具就自己做</h3><p>可以連接信箱、行事曆等服務，由你決定它能看什麼、做什麼。如果某件工作需要的工具不存在，Muse 會自己把它做出來。</p></div>
+      <div class="step"><b>06</b><h3>目標、構想與資料庫</h3><p>想追蹤的任何事——包裹、股票、習慣——都可以交給「目標」盯著；「構想」會建議你可以試的新用法；它做出的每一份檔案、報告和小工具，都收在「資料庫」裡。</p></div>
+    </div>
+  </section>
+
+  <aside class="note" aria-labelledby="note-h">
+    <h2 id="note-h">給夥伴的提醒</h2>
+    <p><strong>功能是逐步開放的：</strong>Muse 已於 2026 年 12 月 10 日在台灣上線，但部分功能（例如影片生成、代打電話）還在分批開放，你的帳號沒看到，不代表做錯了什麼，等開放就會出現。</p>
+    <p><strong>有一項構想是美國情境：</strong>第 32 項車險比價，比的是美國的保險方案。這項先認識概念就好，台灣能不能用以你帳號實際開放為準。</p>
+    <p><strong>花錢、寄信、下單前，Muse 都會先問你。</strong>先從整理、查詢、草擬這類不會花錢的任務開始試，最安心。</p>
+  </aside>
+
+  <footer>
+    <p>資料來源：本頁 51 個構想，依大樹教練帳號裡的「構想（Ideas）」清單逐項核對整理（2026 年 12 月 10 日）。官方構想頁 <a href="https://muse.ai/ideas" target="_blank" rel="noopener">muse.ai/ideas</a> 需要登入 Muse 帳號才能開啟；構想清單會依帳號與功能開放進度略有不同，你帳號裡實際顯示的可能多幾項或少幾項，以你帳號顯示為準。</p>
+    <p>每一張卡片的深色框，就是可以直接貼給 Muse 的指令，複製按鈕複製的是中文版；卡片另附英文標題與英文原文，方便對照。</p>
+    <p>本網頁由 Muse AI 製作</p>
+  </footer>
+</div>
+
+<nav class="dotnav" id="dotnav" aria-label="段落導覽"></nav>
+
+<div class="dock" role="group" aria-label="簡報導覽">
+  <button type="button" id="prevBtn">← 上一站</button>
+  <button type="button" class="draw" id="drawBtn">隨機抽一招</button>
+  <button type="button" id="nextBtn">下一站 →</button>
+</div>
+<button class="totop" id="totop" type="button" aria-label="回到頂端">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite">已複製，可以貼給 Muse 了</div>
+
+<script>
+document.documentElement.classList.add('js');
+var CATS = [
+  {id:"organize", no:"01", zh:"整理生活與工作", en:"Get organized", desc:"把吃掉你時間的行政雜事交出去。", items:[
+    {t:"一打開就看懂今天的 Muse 儀表板", en:"Muse Dashboard", d:"你的 Muse 儀表板把今天的重點集中在一頁：行程、待辦、追蹤中的目標和 Muse 正在進行的工作，打開就知道現在的狀態。", p:"打開我的 Muse 儀表板給我看。", pe:"Muse Dashboard"},
+    {t:"把其他 AI 記得的事搬過來", en:"Copy over what your other AI already knows", d:"你之前在其他 AI 那邊累積的偏好、背景和常用交辦方式，可以搬進 Muse，不用從零開始重新教一次。", p:"把我其他 AI 已經知道的偏好和背景，搬過來給你。", pe:"Copy over what your other AI already knows."},
+    {t:"睡前交辦，醒來收成果", en:"Give me the job before bed", d:"睡前把工作交給 Muse，它會在你休息的時候先做起來；隔天醒來，先看到的是做好的成果，不是一堆待辦。", p:"這件工作我睡前交給你，明天早上給我成果。", pe:"Give me the job before bed."},
+    {t:"把你的一整天印成一份晨報", en:"Let me print your whole day as a morning paper", d:"Muse 把你今天的行程、重要信件和待辦，排成一份像報紙一樣的晨間紙本，配著早餐一次看完今天的全貌。", p:"把我今天一整天印成一份晨報。", pe:"Let me print your whole day as a morning paper."},
+    {t:"貼上一個你喜歡的網站", en:"Paste a website you love", d:"看到喜歡的網站，把網址貼給 Muse，它會拆解那個網站的版面和做法，做成你自己能用的版本或範本。", p:"我貼一個我喜歡的網站給你，幫我做一個類似的。", pe:"Paste a website you love."},
+    {t:"先幫你把信箱分輕重緩急", en:"Let me triage your inbox", d:"Muse 先把信箱裡的信分好類：哪些要馬上回、哪些可以晚點看、哪些只是通知，讓你不用一封一封自己判斷。", p:"先幫我把信箱分輕重緩急。", pe:"Let me triage your inbox."},
+    {t:"把信箱變成一份完整的今日計畫", en:"I can turn your inbox into a complete plan", d:"Muse 讀你的信件、行事曆和未完成的待辦，幫你排出今天完整的行程計畫，並標出哪些信需要回覆、哪些是你答應過別人的事。", p:"用我的信箱和行事曆，幫我排今天的行程。", pe:"I can turn your inbox into a complete plan."},
+    {t:"網路帳單給它看，幫你找更划算的", en:"Show me your internet bill", d:"把網路帳單給 Muse 看，它會看懂你現在的方案和費用，再比對更便宜的方案，你同意之後就幫你換約或去談判。", p:"這是我的網路帳單，幫我看看有沒有更便宜的。", pe:"Show me your internet bill."},
+    {t:"新手上路，先帶你逛一圈", en:"New to Muse tour", d:"第一次用 Muse，先讓它帶你走一遍導覽：它能做什麼、怎麼交辦、重要的事怎麼由你核准，看完就知道怎麼開始。", p:"我是新手，帶我逛一圈 Muse。", pe:"New to Muse tour."},
+    {t:"每天早上，照天氣幫你配好穿搭", en:"Every morning I'll dress for your weather", d:"每天早上，Muse 會先看你當地的天氣，再告訴你今天適合穿什麼，出門前不用再站在衣櫃前面猶豫。", p:"每天早上照天氣告訴我今天穿什麼。", pe:"Every morning I'll dress for your weather."},
+    {t:"一醒來就知道附近有什麼新開幕", en:"Wake up to what's opening near you", d:"Muse 幫你留意家附近新開的店、新辦的活動，一早醒來就告訴你，不錯過身邊的新鮮事。", p:"附近有新開的店或新活動，一早就告訴我。", pe:"Wake up to what's opening near you."},
+    {t:"幫你準備旅行打包清單", en:"Pack for your next trip", d:"依你要去哪裡、去幾天和當地天氣預報，列出完整的打包清單，並存在你的資料庫裡隨時查看。", p:"幫我列一份去冰島 5 天的打包清單。", pe:"Make a packing list for 5 days in Iceland."},
+    {t:"把收藏的食譜變成採買清單", en:"Turn a saved recipe into a grocery list", d:"把你在 Instagram 收藏的食譜影片給 Muse，它會抓出食材、依你要煮的人數調整份量，變成購物清單，甚至直接幫你下單買菜。", p:"把我收藏的那支義大利麵影片，變成採買清單。", pe:"Turn the pasta reel I saved into a grocery list."},
+    {t:"出門在外，幫你看家", en:"Keep an eye on home while you're away", d:"Muse 可以看你家的監視器畫面，只有真的有事——例如包裹送到、有人在門口——才會傳訊息通知你，不會一直打擾。", p:"我去度假時，如果有人到我家門口就通知我。", pe:"Tell me if anyone comes to the door while I'm on vacation."}
+  ]},
+  {id:"people", no:"02", zh:"維繫重要的人", en:"Stay close to people", desc:"那些讓關係一直都在的小事，別再靠腦袋記。", items:[
+    {t:"辦一場家庭益智問答夜", en:"Host a family trivia night", d:"告訴 Muse 有誰要玩，它會用常識題加上家裡的內部笑話出題，還會加提示讓最小的孩子也有機會贏，並做一個能在電視上開的即時計分板。", p:"幫我安排這週六晚上的家庭益智問答。", pe:"Set up a trivia night for my family this Saturday."},
+    {t:"跟疏遠的朋友重新聯絡", en:"Reconnect with someone you've drifted from", d:"列出你想念、卻很久沒聯絡的人，Muse 找出你真正有空的時間，幫每個人草擬好邀請訊息，你確認就能送出。", p:"幫我這個月約 Sam 和 Priya 聚一聚。", pe:"Help me catch up with Sam and Priya this month."},
+    {t:"寵物疫苗和飼料不再漏掉", en:"Never miss a pet vaccine or food order", d:"每隻寵物只要跟 Muse 講一次，它就幫你記住疫苗、用藥和飼料的日程，快用完之前會提早提醒你補貨。", p:"幫我追蹤我兩隻貓的疫苗和飼料。", pe:"Track vaccines and food for my two cats."},
+    {t:"幫你找超值飯店優惠", en:"I can find you great hotel deals", d:"告訴 Muse 你要去哪裡、住幾晚、預算多少，它會比對各家飯店的價格和條件，幫你挑出真正划算的優惠。", p:"幫我找這趟旅行的飯店優惠。", pe:"I can find you great hotel deals."},
+    {t:"找、訂、管理你整趟旅行的預訂", en:"I can find, book, and manage your trip reservations", d:"機票、飯店、行程預訂交給 Muse 一起管理：幫你找、幫你訂，訂好之後有變更或取消也由它盯著，重要的步驟先給你確認。", p:"幫我找、訂和管理這趟旅行的預訂。", pe:"I can find, book, and manage your trip reservations."},
+    {t:"幫你追蹤班機動態", en:"I track your flights", d:"Muse 幫你盯著班機的狀態，起飛、延誤、登機門變更都會主動告訴你，不用自己一直刷航空公司 App。", p:"幫我追蹤我的班機。", pe:"I track your flights."},
+    {t:"這週末有空？幫你找活動", en:"Free this weekend", d:"週末突然空出來，跟 Muse 說一聲，它會依你的興趣和所在地，幫你找這週末可以去的活動和行程。", p:"我這週末有空，幫我找活動。", pe:"Free this weekend."},
+    {t:"告訴它你必看的藝人", en:"Give me your must-see artists", d:"把你絕對不想錯過的藝人告訴 Muse，它會幫你盯著巡演和開賣消息，一有你附近的場次就先通知你。", p:"這幾位藝人的演出，一開賣就通知我。", pe:"Give me your must-see artists."}
+  ]},
+  {id:"shop", no:"03", zh:"聰明購物", en:"Shop smarter", desc:"研究、比價、議價——不用再開一堆分頁自己慢慢查。", items:[
+    {t:"告訴你哪一樣評價最好", en:"Tell me the item best-reviewed", d:"用描述或照片告訴 Muse 你要什麼，它會看真實評價而不是廣告文案，告訴你同類商品裡哪一樣評價最好、最值得買。", p:"幫我找評價最好的那一款掃地機器人。", pe:"Tell me the item best-reviewed."},
+    {t:"在 Facebook Marketplace 幫你挖寶", en:"Let me hunt FB Marketplace", d:"給 Muse 你想買的東西和預算，它會盯著新上架的物件、聯絡賣家、用類似成交價幫你議價、安排面交，成交前一定先問過你。", p:"幫我找附近 150 美元以內的二手升降桌。", pe:"Let me hunt FB Marketplace."},
+    {t:"把要買的東西並排比給你看", en:"Tell me what you're buying side-by-side", d:"告訴 Muse 你在猶豫的選項，它會做成一張並排比較表，把平常很難找齊的規格和價格都列清楚，一眼決定買哪個。", p:"幫我把這幾台家庭休旅車並排比較。", pe:"Tell me what you're buying side-by-side."},
+    {t:"先搞懂你的購物風格", en:"Get your shopping style profile", d:"Muse 會先整理出你的購物風格檔案——你喜歡的風格、常買的品類和預算範圍——之後推薦和比價都照你的口味來，不用每次重新說明。", p:"幫我建立我的購物風格檔案。", pe:"Get your shopping style profile."}
+  ]},
+  {id:"save", no:"04", zh:"省錢", en:"Save money", desc:"把你默默漏掉的錢，一筆一筆找回來。", items:[
+    {t:"找出並取消那些亂扣錢的訂閱", en:"I can find and cancel those random subscriptions", d:"Muse 翻查好幾年的帳單信件和扣款紀錄，連免費試用期過後悄悄開始收費的訂閱都找得出來，再取消你挑選的那些。", p:"幫我找出我正在付費的所有訂閱。", pe:"I can find and cancel those random subscriptions."},
+    {t:"設一個存錢目標，幫你守住", en:"Set a savings goal", d:"設一個存錢目標，Muse 會做一張即時追蹤表，每筆交易進來就自動分類；當你偏離計畫時，它會直接告訴你要砍哪一筆。", p:"幫我到 12 月前存下 2,000 美元。", pe:"Set a savings goal."},
+    {t:"降價就幫你把錢拿回來", en:"I can get you money back when a price drops", d:"Muse 盯著你買過的東西有沒有降價、有沒有信用卡價格保障或新的折扣碼可用，發現機會就幫你提出申請，並一路追蹤到退款入帳。", p:"幫我盯著我最近的訂單有沒有降價。", pe:"I can get you money back when a price drops."},
+    {t:"降低電話、網路和電視帳單", en:"Lower your phone, internet and cable bills", d:"Muse 看你目前的方案，比對更便宜的方案和業者的挽留優惠，你同意之後，就幫你換約或打去談判。", p:"幫我把電話費和網路費降下來。", pe:"Get my phone and internet bills down."},
+    {t:"班機延誤，幫你申請賠償", en:"Get compensated for a delayed flight", d:"班機延誤或取消時，Muse 會查航空公司依法該賠你多少、幫你提出申請、回覆客服信件，還能幫你改訂新的班機。", p:"我的班機延誤了 7 小時，幫我申請賠償。", pe:"My flight was delayed 7 hours — get me compensated."},
+    {t:"車險保單給它，幫你找同保障更便宜的", en:"Send me your car insurance policy", d:"把你現在的車險保單傳給 Muse，它會看懂你的保障內容——額度、自負額、附加保障——再去各家保險公司比價，找保障相同、保費更低的方案；真的要換約之前，一定先把比較結果給你確認。（美國情境）", p:"這是我的車險保單，幫我找保障相同、更便宜的方案。", pe:"Send me your car insurance policy. I'll try to find you the same coverage for less."}
+  ]},
+  {id:"health", no:"05", zh:"健康與運動", en:"Health & fitness", desc:"配合你真正的行程，而不是理想中的行程。", items:[
+    {t:"依你現有器材設計運動計畫", en:"A workout plan built around your gear", d:"拍一張你現有器材的照片，Muse 依你的空間、時間和目標設計完整課表，每週再依你的行程和恢復狀況調整。", p:"這是我的車庫健身區，幫我排 4 週課表。", pe:"Here's my garage gym — build me a 4-week plan."},
+    {t:"說出你想戒掉的那個習慣", en:"Name a habit you want to break", d:"先說出你想改掉的習慣，再一起找出你容易破功的觸發點，Muse 會在你通常快要滑下去的那一刻之前先提醒你，而不是等發生了才說。", p:"幫我改掉晚上一直滑手機的習慣。", pe:"Name a habit you want to break."},
+    {t:"拍一張餐點照片就記錄飲食", en:"Snap a pic of your meal", d:"拍下你的餐盤，Muse 會估算營養、記錄每一樣食材，並累計你今天的總攝取量。", p:"幫我記錄這頓午餐。", pe:"Snap a pic of your meal."},
+    {t:"預約你一直拖著沒約的門診", en:"Book the appointments you keep putting off", d:"把看診後的摘要給 Muse，能線上預約的它直接幫你約好；其他的會加進行事曆並附上準備事項，或給你電話號碼和該問的問題。", p:"幫我預約上次健檢要追蹤的項目。", pe:"Book the follow-ups from my last checkup."},
+    {t:"忙碌生活也能備賽", en:"Train for a race around a busy life", d:"選一場比賽和日期，Muse 幫你排訓練計畫；遇到工作、出差或前一晚沒睡好，它會自動把跑步安排挪開、重新調整。", p:"幫我用 12 週準備一場半馬。", pe:"Get me ready for a half marathon in 12 weeks."},
+    {t:"規劃一週菜單並買好菜", en:"Plan a week of meals and order the groceries", d:"告訴 Muse 你的飲食目標和不吃的東西，它會規劃一整週的餐點、整理成一張購物清單，你確認後就幫你下單買菜。", p:"幫我規劃這週的高蛋白晚餐，並訂好食材。", pe:"Plan high-protein dinners for this week and order the groceries."}
+  ]},
+  {id:"create", no:"06", zh:"創作圖片與影片", en:"Create images & video", desc:"用講的就能做圖、做影片。影片功能正在逐步開放中。", items:[
+    {t:"一句話做一支短影片", en:"Make a short video from one sentence", d:"描述一個畫面，Muse 就能生成最長 10 秒、帶有聲音的影片。影片功能逐步開放中，也有用量限制，你的帳號可能還沒開到。", p:"做一支 10 秒影片：小熊貓在草坡上翻滾。", pe:"Make a 10-second video of a panda cub tumbling down a grassy slope."},
+    {t:"把一首詩變成影片", en:"Turn a poem into a video", d:"給 Muse 一首你喜歡的詩，它會寫出分鏡、生成每一個畫面，再把多支短片接成一支較長的完整影片。", p:"把我喜歡的一首唐詩，做成一分鐘影片。", pe:"Turn a favourite Tang poem into a one-minute video."},
+    {t:"生成和編輯圖片", en:"Generate and edit images", d:"描述你想要的海報、肖像或產品照，或傳一張照片讓它改風格、修復或修正。Meta 的 Muse Image 負責畫圖，連圖上的文字都清楚可讀。", p:"幫我做一張夏日爵士之夜的復古海報，標題用粗體字。", pe:"Make a vintage poster for a summer jazz night, with the title in bold letters."},
+    {t:"傳一張自拍，變成一個小遊戲", en:"Send me a selfie mini game", d:"傳一張自拍給 Muse，它會把你的照片做成一個可以馬上玩、也能傳給朋友的小遊戲。", p:"用我的自拍幫我做一個小遊戲。", pe:"Send me a selfie mini game."},
+    {t:"陪你玩填字遊戲", en:"Love crosswords", d:"喜歡填字遊戲？Muse 可以陪你一起解題，卡住的時候給你提示，或依你喜歡的主題出一份新的填字給你玩。", p:"陪我玩一份填字遊戲。", pe:"Love crosswords."},
+    {t:"給它一個主題，做一集 Podcast 給你", en:"Give me a topic podcast", d:"給 Muse 一個主題，它會幫你查資料、寫成一集可以聽的 Podcast，通勤或運動的時候就能聽。", p:"用我給的主題，幫我做一集 Podcast。", pe:"Give me a topic podcast."},
+    {t:"回顧你的 Instagram 精彩時刻", en:"I can look at your Instagram look-back", d:"Muse 幫你回顧 Instagram 上這段時間的貼文和回憶，把值得重溫的時刻整理出來，做成一份你的回顧。", p:"幫我做一份 Instagram 回顧。", pe:"I can look at your Instagram look-back."},
+    {t:"幫你做一份全新的個性測驗", en:"I'll build you a fresh personality quiz", d:"想玩個性測驗不用等別人出題，Muse 可以依你想測的主題，現場做一份全新的測驗給你和朋友玩。", p:"幫我做一份全新的個性測驗。", pe:"I'll build you a fresh personality quiz."},
+    {t:"幫你做舞蹈影片", en:"I can make dance videos", d:"描述你想要的舞蹈和畫面，Muse 就能幫你生成舞蹈短片。影片功能逐步開放中，你的帳號可能還沒開到。", p:"幫我做一支舞蹈影片。", pe:"I can make dance videos."},
+    {t:"傳一張房間照片，變成 3D 來看", en:"Send me a photo of your room 3D", d:"傳一張房間的照片給 Muse，它會把房間做成 3D 版本，讓你換個角度看空間，重新擺家具或佈置前先預覽。", p:"把我房間的照片變成 3D。", pe:"Send me a photo of your room 3D."}
+  ]},
+  {id:"biz", no:"07", zh:"經營小生意", en:"Run a small business", desc:"Muse for Small Business 會連接你已經在用的工具；不經你同意，什麼都不會發布、寄出或花錢。", items:[
+    {t:"用你自己的內容規劃促銷", en:"Plan a promotion from your own content", d:"連接你的商店和社群帳號後，Muse 會研究你發過什麼、賣過什麼，草擬一檔促銷活動；任何內容正式上線前，都會先等你核准。", p:"看一下我的 Shopify 商店，幫我規劃週末促銷。", pe:"Look at my Shopify store and plan a weekend promotion."},
+    {t:"幫你盯緊現金流", en:"Keep an eye on cash flow", d:"連接 QuickBooks 後，Muse 會回顧過去的經營表現，在資金吃緊的月份來臨之前先提醒你，讓你提早安排帳單和進貨。", p:"看一下上一季的帳，告訴我哪裡現金會比較緊。", pe:"Review last quarter's books and tell me where cash will be tight."},
+    {t:"給你適合你店的行銷建議", en:"Get marketing tips that fit your shop", d:"Muse 會看你使用這些工具的方式，提出具體可做的改善建議，也能指出哪些顧客值得你主動聯絡、把他們找回來。", p:"給我三個方法，把 90 天沒下單的顧客找回來。", pe:"Suggest three ways to bring back customers who haven't ordered in 90 days."}
+  ]}
+];
+
+var listEl = document.getElementById('list');
+var chipsEl = document.getElementById('chips');
+var resultLine = document.getElementById('resultLine');
+var emptyBox = document.getElementById('emptyBox');
+var qInput = document.getElementById('q');
+var toast = document.getElementById('toast');
+var activeCat = 'all';
+var total = 0;
+var globalNo = 0;
+var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+CATS.forEach(function(cat){
+  var sec = document.createElement('section');
+  sec.className = 'cat'; sec.dataset.cat = cat.id; sec.id = 'cat-' + cat.id;
+  sec.setAttribute('data-nav', cat.zh);
+  var head = '<div class="cat-head rise"><span class="no">'+cat.no+'</span><h2>'+esc(cat.zh)+'</h2><span class="en">'+esc(cat.en)+'</span><span class="count">'+cat.items.length+' 招</span><p class="desc">'+esc(cat.desc)+'</p></div>';
+  var grid = '<div class="grid">';
+  cat.items.forEach(function(it){
+    globalNo++; total++;
+    it._no = globalNo;
+    grid += '<article class="card rise" id="idea-'+globalNo+'" data-cat="'+cat.id+'" data-search="'+esc((it.t+' '+it.en+' '+it.d+' '+it.p+' '+it.pe+' '+cat.zh).toLowerCase())+'">'
+      + '<div class="card-top"><span class="num">'+globalNo+'</span><div><h3>'+esc(it.t)+'</h3>'+(it.en?'<div class="en-title">'+esc(it.en)+'</div>':'')+'</div></div>'
+      + '<p>'+esc(it.d)+'</p>'
+      + '<div class="prompt"><span class="label">這樣說</span><span class="txt">「'+esc(it.p)+'」'+(it.pe?'<small>英文原文：“'+esc(it.pe)+'”</small>':'')+'</span>'
+      + '<button class="copy" type="button" data-prompt="'+esc(it.p)+'">複製指令</button></div>'
+      + '</article>';
+  });
+  grid += '</div>';
+  sec.innerHTML = head + grid;
+  listEl.appendChild(sec);
+});
+
+/* 跑馬燈：七大分類字牆（內容複製兩份，無縫循環） */
+(function(){
+  var names = CATS.map(function(c){return c.zh;}).concat(['Muse 是怎麼幫你做事的']);
+  var half = names.map(function(n,i){return '<span><i>✦</i>'+esc(n)+'</span>';}).join('');
+  document.getElementById('marqueeTrack').innerHTML = half + half;
+})();
+
+/* chips */
+function chipHTML(id, label, n){
+  return '<button class="chip" type="button" data-cat="'+id+'" aria-pressed="'+(id==='all')+'">'+label+'<span class="n">'+n+'</span></button>';
+}
+var chips = chipHTML('all','全部', total);
+CATS.forEach(function(c){ chips += chipHTML(c.id, c.zh, c.items.length); });
+chipsEl.innerHTML = chips;
+
+function applyFilter(pushHash){
+  var q = qInput.value.trim().toLowerCase();
+  var shown = 0;
+  var cards = listEl.querySelectorAll('.card');
+  cards.forEach(function(card){
+    var okCat = (activeCat==='all' || card.dataset.cat===activeCat);
+    var okQ = (!q || card.dataset.search.indexOf(q) !== -1);
+    var ok = okCat && okQ;
+    card.hidden = !ok;
+    if(ok) shown++;
+  });
+  listEl.querySelectorAll('section.cat').forEach(function(sec){
+    var any = sec.querySelectorAll('.card:not([hidden])').length > 0;
+    sec.hidden = !any;
+  });
+  emptyBox.className = 'empty' + (shown===0 ? ' show' : '');
+  resultLine.innerHTML = q || activeCat!=='all'
+    ? '目前顯示 <strong>'+shown+'</strong> / '+total+' 個構想'
+    : '共 <strong>'+total+'</strong> 個構想，分成 7 大類。點任一張卡片的「複製指令」，就能貼給 Muse 直接試。';
+  if(pushHash){
+    try{
+      if(activeCat==='all'){ history.replaceState(null,'',location.pathname + location.search); }
+      else{ history.replaceState(null,'','#cat='+activeCat); }
+    }catch(e){}
+  }
+}
+function setCat(id, pushHash){
+  activeCat = id;
+  chipsEl.querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.cat===id ? 'true':'false'); });
+  applyFilter(pushHash);
+}
+chipsEl.addEventListener('click', function(e){
+  var btn = e.target.closest('.chip'); if(!btn) return;
+  setCat(btn.dataset.cat, true);
+});
+qInput.addEventListener('input', function(){ applyFilter(false); });
+document.getElementById('clearBtn').addEventListener('click', function(){
+  qInput.value=''; setCat('all', true); qInput.focus();
+});
+/* 從網址 #cat= 還原篩選 */
+function readHash(){
+  var m = /#cat=([a-z]+)/.exec(location.hash || '');
+  if(m){ var ok = CATS.some(function(c){return c.id===m[1];}); if(ok){ setCat(m[1], false); return; } }
+  setCat('all', false);
+}
+window.addEventListener('hashchange', readHash);
+
+/* 複製指令＋提示 */
+var toastTimer = null;
+function showToast(msg){
+  toast.textContent = msg; toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
+}
+listEl.addEventListener('click', function(e){
+  var btn = e.target.closest('.copy'); if(!btn) return;
+  var text = btn.getAttribute('data-prompt');
+  var done = function(){
+    var old = btn.textContent; btn.textContent='已複製 ✓'; btn.classList.add('done');
+    setTimeout(function(){ btn.textContent=old; btn.classList.remove('done'); }, 1600);
+    showToast('已複製：「' + text + '」貼給 Muse 就能開始');
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(err){}
+    document.body.removeChild(ta);
+  }
+});
+
+/* 文字升起：進畫面才播，沒進畫面的內容捲到就出現 */
+var riseIO = null;
+if('IntersectionObserver' in window && !reduced){
+  riseIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); riseIO.unobserve(en.target); } });
+  }, {threshold: 0, rootMargin: '0px 0px -6% 0px'});
+  document.querySelectorAll('.rise').forEach(function(el){ riseIO.observe(el); });
+} else {
+  document.querySelectorAll('.rise').forEach(function(el){ el.classList.add('in'); });
+}
+
+/* 數字跳動：Hero 統計進畫面從 0 跳到最終數字 */
+(function(){
+  var nums = document.querySelectorAll('[data-count]');
+  function run(el){
+    var end = parseInt(el.getAttribute('data-count'), 10);
+    if(reduced || !('requestAnimationFrame' in window)){ el.textContent = end; return; }
+    var t0 = null, dur = 1100;
+    function step(ts){
+      if(!t0) t0 = ts;
+      var k = Math.min((ts - t0) / dur, 1);
+      var eased = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(end * eased);
+      if(k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ run(en.target); io.unobserve(en.target); } });
+    }, {threshold: .35});
+    nums.forEach(function(el){ io.observe(el); });
+  } else { nums.forEach(run); }
+})();
+
+/* 星點連線：Hero 背景（輕量，手機減量，reduced-motion 不跑） */
+(function(){
+  if(reduced) return;
+  var cv = document.getElementById('stars'); if(!cv) return;
+  var ctx = cv.getContext('2d'); if(!ctx) return;
+  var hero = cv.parentElement, pts = [], raf = null, W = 0, H = 0;
+  function resize(){
+    var r = hero.getBoundingClientRect();
+    W = r.width; H = r.height;
+    cv.width = Math.min(W * (window.devicePixelRatio || 1), 1600);
+    cv.height = H * (window.devicePixelRatio || 1);
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    var n = W < 640 ? 26 : 46;
+    pts = [];
+    for(var i = 0; i < n; i++){
+      pts.push({x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22, r: Math.random() * 1.6 + .6});
+    }
+  }
+  function frame(){
+    ctx.clearRect(0, 0, W, H);
+    var i, j, a, b, dx, dy, d;
+    for(i = 0; i < pts.length; i++){
+      a = pts[i];
+      a.x += a.vx; a.y += a.vy;
+      if(a.x < 0 || a.x > W) a.vx *= -1;
+      if(a.y < 0 || a.y > H) a.vy *= -1;
+      ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.2832);
+      ctx.fillStyle = 'rgba(120,230,195,.75)'; ctx.fill();
+      for(j = i + 1; j < pts.length; j++){
+        b = pts[j]; dx = a.x - b.x; dy = a.y - b.y; d = dx * dx + dy * dy;
+        if(d < 110 * 110){
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = 'rgba(120,230,195,' + (0.16 * (1 - d / 12100)).toFixed(3) + ')';
+          ctx.lineWidth = 1; ctx.stroke();
+        }
+      }
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(en){
+      if(en[0].isIntersecting){ if(!raf) frame(); }
+      else if(raf){ cancelAnimationFrame(raf); raf = null; }
+    }).observe(hero);
+  } else { frame(); }
+})();
+
+/* 段落圓點導覽＋目前段落標示 */
+var stations = [];
+(function(){
+  var nav = document.getElementById('dotnav');
+  var secs = document.querySelectorAll('section.cat, section.works');
+  secs.forEach(function(sec){
+    stations.push(sec);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', '前往：' + sec.getAttribute('data-nav'));
+    b.innerHTML = '<span class="tip">' + esc(sec.getAttribute('data-nav')) + '</span>';
+    b.addEventListener('click', function(){
+      window.scrollTo({top: sec.getBoundingClientRect().top + window.scrollY - 130, behavior: reduced ? 'auto' : 'smooth'});
+    });
+    nav.appendChild(b);
+  });
+})();
+function currentStation(){
+  var line = window.scrollY + window.innerHeight * .35, idx = -1;
+  stations.forEach(function(sec, i){ if(!sec.hidden && sec.getBoundingClientRect().top + window.scrollY <= line) idx = i; });
+  return idx;
+}
+function markDots(){
+  var idx = currentStation();
+  document.querySelectorAll('#dotnav button').forEach(function(b, i){ b.classList.toggle('on', i === idx); });
+}
+
+/* 簡報模式：上一站／下一站（方向鍵也可以） */
+function goStation(dir){
+  var vis = stations.map(function(s, i){ return s.hidden ? -1 : i; }).filter(function(i){ return i >= 0; });
+  if(!vis.length) return;
+  var idx = currentStation();
+  var pos = vis.indexOf(idx);
+  var npos = dir > 0 ? Math.min(pos + 1, vis.length - 1) : Math.max(pos - 1, 0);
+  if(pos < 0) npos = 0;
+  var sec = stations[vis[npos]]; if(!sec) return;
+  window.scrollTo({top: sec.getBoundingClientRect().top + window.scrollY - 130, behavior: reduced ? 'auto' : 'smooth'});
+}
+document.getElementById('prevBtn').addEventListener('click', function(){ goStation(-1); });
+document.getElementById('nextBtn').addEventListener('click', function(){ goStation(1); });
+document.addEventListener('keydown', function(e){
+  var tag = (e.target && e.target.tagName) || '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if(e.key === 'ArrowRight' || e.key === 'PageDown'){ goStation(1); }
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ goStation(-1); }
+});
+
+/* 隨機抽一招：清掉篩選，捲到抽中的卡片並亮起來 */
+function drawIdea(){
+  setCat('all', true); qInput.value = ''; applyFilter(false);
+  var cards = listEl.querySelectorAll('.card:not([hidden])');
+  if(!cards.length) return;
+  var pick = cards[Math.floor(Math.random() * cards.length)];
+  document.querySelectorAll('.card.flash').forEach(function(c){ c.classList.remove('flash'); });
+  pick.classList.add('in');
+  setTimeout(function(){
+    pick.scrollIntoView({block: 'center', behavior: reduced ? 'auto' : 'smooth'});
+    pick.classList.add('flash');
+    var title = pick.querySelector('h3').textContent;
+    var no = pick.querySelector('.num').textContent;
+    showToast('抽到第 ' + no + ' 招：' + title);
+    setTimeout(function(){ pick.classList.remove('flash'); }, 3600);
+  }, 60);
+}
+document.getElementById('drawBtn').addEventListener('click', drawIdea);
+document.getElementById('drawBtnHero').addEventListener('click', drawIdea);
+
+/* 閱讀進度＋回到頂端 */
+var totop = document.getElementById('totop');
+var progress = document.getElementById('progress');
+var ticking = false;
+window.addEventListener('scroll', function(){
+  if(ticking) return; ticking = true;
+  requestAnimationFrame(function(){
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    progress.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+    totop.classList.toggle('show', window.scrollY > 500);
+    markDots();
+    ticking = false;
+  });
+}, {passive: true});
+totop.addEventListener('click', function(){ window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'}); });
+
+readHash();
+markDots();
+</script>
+</body>
+</html>
